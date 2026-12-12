@@ -3,9 +3,10 @@ import { PrismaModule } from "./prisma/prisma.module";
 import { HealthController } from "./health.controller";
 import { MenuModule } from "./menu/menu.module";
 import { TablesModule } from "./tables/tables.module";
+import { OrdersModule } from "./orders/orders.module";
 
 @Module({
-  imports: [PrismaModule, MenuModule, TablesModule],
+  imports: [PrismaModule, MenuModule, TablesModule, OrdersModule],
   controllers: [HealthController],
 })
 export class AppModule {}
