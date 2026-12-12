@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+}
+
+enum OrderStatus {
+  NEW
+  ACCEPTED
+  PREPARING
+  READY
+  SERVED
+  COLLECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  ONLINE
+  COUNTER
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model Restaurant {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  branches  Branch[]
+}
+
+model Branch {
+  id           String       @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name         String
+  slug         String
+  phone        String?
+  address      String?
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  tables       DiningTable[]
+  categories   Category[]
+  menuItems    MenuItem[]
+  orders       Order[]
+
+  @@unique([restaurantId, slug])
+  @@index([restaurantId])
+}
+
+model DiningTable {
+  id        String   @id @default(cuid())
+  branchId  String
+  branch    Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  name      String
+  qrToken   String   @unique @default(cuid())
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  orders    Order[]
+
+  @@unique([branchId, name])
+  @@index([branchId])
+}
+
+model Category {
+  id        String     @id @default(cuid())
+  branchId  String
+  branch    Branch     @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  name      String
+  sortOrder Int        @default(0)
+  isActive  Boolean    @default(true)
+  items     MenuItem[]
+
+  @@unique([branchId, name])
+  @@index([branchId])
+}
+
+model MenuItem {
+  id          String   @id @default(cuid())
+  branchId    String
+  branch      Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name        String
+  description String?
+  imageUrl    String?
+  price       Decimal  @db.Decimal(10, 2)
+  isVeg       Boolean  @default(true)
+  isAvailable Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([branchId, categoryId])
+  @@index([branchId, isAvailable])
+}
+
+model Order {
+  id                String        @id @default(cuid())
+  orderNumber       Int            @default(autoincrement())
+  branchId          String
+  branch            Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  tableId           String?
+  table             DiningTable?   @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  type              OrderType
+  status            OrderStatus    @default(NEW)
+  customerName      String?
+  customerPhone     String?
+  paymentMethod     PaymentMethod  @default(COUNTER)
+  paymentStatus     PaymentStatus  @default(PENDING)
+  subtotal          Decimal        @db.Decimal(10, 2)
+  total             Decimal        @db.Decimal(10, 2)
+  idempotencyKey    String         @unique
+  notes             String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  items             OrderItem[]
+
+  @@index([branchId, status, createdAt])
+  @@index([branchId, type, createdAt])
+}
+
+model OrderItem {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId     String?
+  itemName       String
+  quantity       Int
+  unitPrice      Decimal  @db.Decimal(10, 2)
+  lineTotal      Decimal  @db.Decimal(10, 2)
+  customizations Json?
+}
