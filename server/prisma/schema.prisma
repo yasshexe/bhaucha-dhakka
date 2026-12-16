@@ -35,6 +35,11 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum StaffRole {
+  ADMIN
+  KITCHEN
+}
+
 model Restaurant {
   id        String   @id @default(cuid())
   name      String
@@ -46,19 +51,20 @@ model Restaurant {
 }
 
 model Branch {
-  id           String       @id @default(cuid())
+  id           String        @id @default(cuid())
   restaurantId String
-  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   name         String
   slug         String
   phone        String?
   address      String?
-  isActive     Boolean      @default(true)
-  createdAt    DateTime     @default(now())
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
   tables       DiningTable[]
   categories   Category[]
   menuItems    MenuItem[]
   orders       Order[]
+  staffUsers   StaffUser[]
 
   @@unique([restaurantId, slug])
   @@index([restaurantId])
@@ -111,38 +117,54 @@ model MenuItem {
 }
 
 model Order {
-  id                String        @id @default(cuid())
-  orderNumber       Int            @default(autoincrement())
-  branchId          String
-  branch            Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  tableId           String?
-  table             DiningTable?   @relation(fields: [tableId], references: [id], onDelete: SetNull)
-  type              OrderType
-  status            OrderStatus    @default(NEW)
-  customerName      String?
-  customerPhone     String?
-  paymentMethod     PaymentMethod  @default(COUNTER)
-  paymentStatus     PaymentStatus  @default(PENDING)
-  subtotal          Decimal        @db.Decimal(10, 2)
-  total             Decimal        @db.Decimal(10, 2)
-  idempotencyKey    String         @unique
-  notes             String?
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
-  items             OrderItem[]
+  id             String        @id @default(cuid())
+  orderNumber    Int           @default(autoincrement())
+  branchId       String
+  branch         Branch        @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  tableId        String?
+  table          DiningTable?  @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  type           OrderType
+  status         OrderStatus   @default(NEW)
+  customerName   String?
+  customerPhone  String?
+  paymentMethod  PaymentMethod @default(COUNTER)
+  paymentStatus  PaymentStatus @default(PENDING)
+  subtotal       Decimal       @db.Decimal(10, 2)
+  total          Decimal       @db.Decimal(10, 2)
+  idempotencyKey String        @unique
+  requestHash    String?
+  notes          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  items          OrderItem[]
 
   @@index([branchId, status, createdAt])
   @@index([branchId, type, createdAt])
 }
 
 model OrderItem {
-  id             String   @id @default(cuid())
+  id             String  @id @default(cuid())
   orderId        String
-  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   menuItemId     String?
   itemName       String
   quantity       Int
-  unitPrice      Decimal  @db.Decimal(10, 2)
-  lineTotal      Decimal  @db.Decimal(10, 2)
+  unitPrice      Decimal @db.Decimal(10, 2)
+  lineTotal      Decimal @db.Decimal(10, 2)
   customizations Json?
+}
+
+model StaffUser {
+  id           String    @id @default(cuid())
+  branchId     String
+  branch       Branch    @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         StaffRole @default(KITCHEN)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([branchId, role])
 }
