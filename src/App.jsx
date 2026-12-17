@@ -476,70 +476,39 @@ function App() {
       </header>
 
       <main id="top">
-        <section className="hero" data-testid="hero-section">
-          <div className="hero-copy reveal visible">
-            <p className="eyebrow"><span className="live-dot" /> OPEN FOR THE NEXT CRAVING</p>
-            <h1 className="hero-title-reveal">One space.<br /><em>Two moods.</em></h1>
-            <p className="hero-lede">
-              A loud local kitchen and a restless coffee counter, sharing one address in the city.
-            </p>
-            <div className="hero-actions">
-              <button className="solid-button" onClick={() => scrollTo("menu")}>
-                EXPLORE THE MENU <ArrowDownRight size={16} />
-              </button>
-              <span className="hero-note">ONE ADDRESS<br /><b>COME HUNGRY</b></span>
-            </div>
+        <section className="landing-hero" data-testid="hero-section">
+          <div className="landing-brand">
+            <LogoSlot />
+            <h1>हॉटेल भाऊचा धक्का</h1>
+            <p>चवीचा वादा पक्का...!</p>
           </div>
-
-          <div className="hero-stamp">
-            <Sparkles size={15} /> TWO BRANDS<br /><b>ONE EXPERIENCE</b>
+          <div className="landing-storefront">
+            <img src={foodImage} alt="Bhaucha Dhakka and It's Street Coffee storefront" />
           </div>
-
-          <div className="hero-image-wrap reveal reveal-delay-1 visible">
-            <img
-              src={activeCoffee ? coffeeImage : foodImage}
-              alt={activeCoffee ? "Fresh coffee being poured" : "Indian street food"}
-            />
-            <div className="image-caption">{activeCoffee ? "BREW IT." : "खाऊया!"}</div>
+          <div className="landing-welcome">
+            <h2>आपले स्वागत आहे!</h2>
+            <p>एक QR कोड • दोन स्वतंत्र मेनू</p>
           </div>
         </section>
 
-        <section className="portals" id="portals" data-testid="brand-portals">
-          <div className="section-intro reveal">
-            <h2>Different cravings.<br /><span>Same front door.</span></h2>
-          </div>
-
-          <div className="portal-grid reveal reveal-delay-1">
-            <button className="portal food-portal" onClick={() => { setMode("food"); scrollTo("menu"); }}>
-              <div className="portal-top">
-                <LogoSlot />
-                <span className="portal-arrow"><ArrowUpRight /></span>
-              </div>
-              <div className="portal-photo">
-                <img src={foodClose} alt="Indian street food" loading="lazy" />
-              </div>
-              <div className="portal-bottom">
-                <span>01 / STREET FOOD</span>
-                <strong>भूक लागली?<br />बाकी सगळं नंतर.</strong>
-                <small>ENTER FOOD MODE →</small>
-              </div>
-            </button>
-
-            <button className="portal coffee-portal" onClick={() => { setMode("coffee"); scrollTo("menu"); }}>
-              <div className="portal-top">
-                <LogoSlot coffee />
-                <span className="portal-arrow"><ArrowUpRight /></span>
-              </div>
-              <div className="portal-photo">
-                <img src={coffeeClose} alt="Coffee with foam art" loading="lazy" />
-              </div>
-              <div className="portal-bottom">
-                <span>02 / COFFEE CULTURE</span>
-                <strong>Coffee for<br /><i>the restless.</i></strong>
-                <small>ENTER COFFEE MODE →</small>
-              </div>
-            </button>
-          </div>
+        <section className="landing-portals" id="portals" data-testid="brand-portals">
+          <button className="landing-brand-card" onClick={() => { setMode("food"); scrollTo("menu"); }}>
+            <span className="landing-card-icon">🍽️</span>
+            <span className="landing-card-copy">
+              <strong>हॉटेल भाऊचा धक्का</strong>
+              <small>नाश्ता • मिसळ • पावभाजी • पिझ्झा • थाळी</small>
+            </span>
+            <ArrowUpRight className="landing-card-arrow" />
+          </button>
+          <button className="landing-brand-card" onClick={() => { setMode("coffee"); scrollTo("menu"); }}>
+            <span className="landing-card-icon coffee-icon">☕</span>
+            <span className="landing-card-copy">
+              <strong>IT'S STREET COFFEE</strong>
+              <small>Coffee • Smoothie • Desserts</small>
+            </span>
+            <ArrowUpRight className="landing-card-arrow" />
+          </button>
+          <p className="landing-instruction">मेनू निवडा, पदार्थ जोडा आणि WhatsApp वर ऑर्डर पाठवा.</p>
         </section>
 
         <section className="manifesto" id="same-place" data-testid="same-place-section">
