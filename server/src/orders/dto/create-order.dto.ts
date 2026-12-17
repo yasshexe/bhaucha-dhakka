@@ -1,12 +1,11 @@
-import {
+﻿import {
   ArrayMinSize,
   IsArray,
   IsIn,
   IsInt,
   IsOptional,
-  IsPhoneNumber,
   IsString,
-  IsUUID,
+  Matches,
   MaxLength,
   Min,
   MinLength,
@@ -18,6 +17,7 @@ import { Type } from "class-transformer";
 export class CreateOrderItemDto {
   @IsString()
   @MinLength(1)
+  @MaxLength(100)
   menuItemId!: string;
 
   @Type(() => Number)
@@ -29,6 +29,7 @@ export class CreateOrderItemDto {
 export class CreateOrderDto {
   @IsString()
   @MinLength(1)
+  @MaxLength(100)
   branchId!: string;
 
   @IsIn(["DINE_IN", "TAKEAWAY"])
@@ -36,18 +37,21 @@ export class CreateOrderDto {
 
   @IsOptional()
   @IsString()
+  @MinLength(1)
+  @MaxLength(255)
   tableToken?: string;
 
-  @ValidateIf((o) => o.type === "TAKEAWAY")
+  @ValidateIf((o) => o.type === "TAKEAWAY" || o.customerName !== undefined)
   @IsString()
   @MinLength(2)
   @MaxLength(80)
   customerName?: string;
 
-  @ValidateIf((o) => o.type === "TAKEAWAY")
+  @ValidateIf((o) => o.type === "TAKEAWAY" || o.customerPhone !== undefined)
   @IsString()
-  @MinLength(10)
-  @MaxLength(20)
+  @Matches(/^(?:\+91[- ]?)?[6-9]\d{9}$/, {
+    message: "customerPhone must be a valid Indian mobile number",
+  })
   customerPhone?: string;
 
   @IsIn(["ONLINE", "COUNTER"])
@@ -55,7 +59,7 @@ export class CreateOrderDto {
 
   @IsString()
   @MinLength(12)
-  @MaxLength(100)
+  @MaxLength(128)
   idempotencyKey!: string;
 
   @IsOptional()
