@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import "./App.css";
 import sandwichImage from "./assets/bhaucha-dhakka-shop.png";
+import storefrontImage from "./assets/bhaucha-dhakka-storefront.jpg";
 import KitchenDisplay from "./KitchenDisplay";
 
 const foodImage = sandwichImage;
@@ -483,7 +484,7 @@ function App() {
             <p>चवीचा वादा पक्का...!</p>
           </div>
           <div className="landing-storefront">
-            <img src={foodImage} alt="Bhaucha Dhakka and It's Street Coffee storefront" />
+            <img src={storefrontImage} alt="Bhaucha Dhakka and It's Street Coffee storefront" />
           </div>
           <div className="landing-welcome">
             <h2>आपले स्वागत आहे!</h2>
